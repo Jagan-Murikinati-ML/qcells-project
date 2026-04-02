@@ -1,0 +1,177 @@
+// ============================================================================
+// TEST QUERY FOR GetSiteTelemetry15Min FUNCTION
+// ============================================================================
+// Purpose: Test the function with sample IL sites
+// ============================================================================
+
+// ============================================================================
+// TEST 1: Small Site List, 1 Day
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",                                           // Program Name
+    dynamic(["400000225", "400044061", "400045928"]), // 3 IL sites
+    datetime("2025-03-01 00:00:00"),                // Start: March 1, 2025 (Central Time)
+    datetime("2025-03-01 23:59:59"),                // End: March 1, 2025 (Central Time)
+    "Central"                                       // Time Zone
+)
+
+// Expected output: ~288 rows (3 sites × 96 intervals per day)
+// Each day has 96 fifteen-minute intervals (24 hours × 4)
+
+// ============================================================================
+// TEST 2: Single Site, 1 Hour
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225"]),                         // Single site
+    datetime("2025-03-01 12:00:00"),                // Start: Noon (Central Time)
+    datetime("2025-03-01 12:59:59"),                // End: 1 hour later
+    "Central"
+)
+
+// Expected output: ~4 rows (1 site × 4 intervals per hour)
+
+// ============================================================================
+// TEST 3: Verify 15-Minute Intervals
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225"]),
+    datetime("2025-03-01 00:00:00"),
+    datetime("2025-03-01 01:00:00"),
+    "Central"
+)
+| project Site_ID, Interval_Start_UTC, Interval_End_UTC
+| extend Interval_Duration_Minutes = datetime_diff('minute', Interval_End_UTC, Interval_Start_UTC)
+
+// Verify: Interval_Duration_Minutes should be 15 for all rows
+
+// ============================================================================
+// TEST 4: Check Data Quality (Reading Count)
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225", "400044061", "400045928"]),
+    datetime("2025-03-01 00:00:00"),
+    datetime("2025-03-01 23:59:59"),
+    "Central"
+)
+| summarize
+    Avg_Readings_Per_Interval = avg(Reading_Count),
+    Min_Readings = min(Reading_Count),
+    Max_Readings = max(Reading_Count),
+    Intervals_With_No_Data = countif(Reading_Count == 0)
+    by Site_ID
+
+// Expected: Avg_Readings_Per_Interval ≈ 3 (5-min data → 3 readings per 15-min)
+
+// ============================================================================
+// TEST 5: Verify kW Calculations
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225"]),
+    datetime("2025-03-01 12:00:00"),
+    datetime("2025-03-01 12:15:00"),
+    "Central"
+)
+| project
+    Site_ID,
+    Interval_Start_UTC,
+    Site_Load_kW,
+    PV_Generation_kW,
+    Battery_Power_kW,
+    Battery_SoC_Percent
+
+// Verify: Values are reasonable (kW values should be positive for typical daytime)
+
+// ============================================================================
+// TEST 6: TX Sites (Different Program)
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "TX",
+    dynamic(["400030310", "400030311"]),            // TX sites
+    datetime("2025-03-01 00:00:00"),
+    datetime("2025-03-01 23:59:59"),
+    "Central"                                       // TX also uses Central Time
+)
+
+// ============================================================================
+// TEST 7: Check for Missing Intervals
+// ============================================================================
+
+// Generate expected intervals
+let expectedIntervals = range Interval_Start_UTC from datetime("2025-03-01 06:00:00") to datetime("2025-03-01 12:00:00") step 15m;
+
+// Get actual intervals
+let actualIntervals = GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225"]),
+    datetime("2025-03-01 00:00:00"),
+    datetime("2025-03-01 06:00:00"),
+    "Central"
+)
+| project Interval_Start_UTC;
+
+// Find missing intervals (left anti join)
+expectedIntervals
+| join kind=leftanti actualIntervals on Interval_Start_UTC
+
+// Expected: Shows intervals with no data
+
+// ============================================================================
+// TEST 8: Validate Battery Power Sign Convention
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225"]),
+    datetime("2025-03-01 00:00:00"),
+    datetime("2025-03-01 23:59:59"),
+    "Central"
+)
+| summarize
+    Avg_Battery_Power = avg(Battery_Power_kW),
+    Max_Discharge = max(Battery_Power_kW),  // Should be positive
+    Max_Charge = min(Battery_Power_kW)      // Should be negative
+    by Site_ID
+
+// Verify: Positive = Discharge, Negative = Charge
+
+// ============================================================================
+// TEST 9: Full Day Analysis
+// ============================================================================
+
+GetSiteTelemetry15Min(
+    "IL",
+    dynamic(["400000225"]),
+    datetime("2025-03-01 00:00:00"),
+    datetime("2025-03-01 23:59:59"),
+    "Central"
+)
+| extend Hour = hourofday(Interval_Start_UTC)
+| summarize
+    Avg_Site_Load_kW = avg(Site_Load_kW),
+    Avg_PV_Generation_kW = avg(PV_Generation_kW),
+    Avg_Battery_Power_kW = avg(Battery_Power_kW),
+    Avg_SoC = avg(Battery_SoC_Percent)
+    by Hour
+| order by Hour asc
+
+// Expected: See daily patterns (PV peaks at noon, battery charges/discharges)
+
+// ============================================================================
+// NOTES:
+// ============================================================================
+// 1. Run these tests in DEV workspace
+// 2. Adjust dates based on available data
+// 3. Check Reading_Count to ensure data quality
+// 4. Missing intervals will not appear in output
+// ============================================================================
+

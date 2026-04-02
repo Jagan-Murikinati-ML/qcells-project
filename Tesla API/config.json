@@ -1,0 +1,27 @@
+{
+  "credentials": {
+    "client_id": "dfec2bc5-09e7-49c1-85d1-41c257d37e53",
+    "client_secret": "tesla_secret_6ER-gTc8jorZm1Bw2es8SRPxuTv3dFPfoesiGkd1jhs="
+  },
+  "extraction": {
+    "year": 2025,
+    "start_month": 1,
+    "end_month": 12,
+    "start_index": 0
+  },
+  "api": {
+    "base_url": "https://gridlogic-api.sn.tesla.services",
+    "token_refresh_interval": 80,
+    "rate_limit_delay": 1,
+    "rate_limit_interval": 10
+  },
+  "files": {
+    "site_list": "sample_10_sites.xlsx",
+    "output_dir": "output",
+    "json_dir": "output/json",
+    "csv_dir": "output/csv",
+    "log_dir": "logs"
+  }
+}
+
+

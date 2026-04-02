@@ -1,0 +1,26 @@
+// ============================================================================
+// QUERY TO EXPLORE ALL POSSIBLE ID FIELDS IN silverCommDataSite
+// ============================================================================
+// Purpose: Find which field contains the OEM-specific site identifier
+// ============================================================================
+
+// Take one sample site and show ALL columns to see what ID fields exist
+silverCommDataSite
+| where siteId == "400000225"  // SolarEdge site from your output
+| take 1
+| project-away 
+    // Remove telemetry columns to focus on ID fields
+    battery_*, grid_*, inverter_*, load_*, pv_*,
+    time1d, time1mo, time1y, createdAtUTC, sourceTimestamp
+
+// ============================================================================
+// This will show you ALL the ID-related fields available
+// Look for fields like:
+// - siteId (AR Site ID)
+// - assetId (currently using for OEM Site ID)
+// - oemSiteId (if exists)
+// - externalSiteId (if exists)
+// - vendorSiteId (if exists)
+// - Any other field that might contain OEM-specific ID
+// ============================================================================
+

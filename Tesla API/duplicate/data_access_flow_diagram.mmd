@@ -1,0 +1,24 @@
+graph TB
+    User[User]
+    Agent[AI Agent]
+    MCP[MCP]
+    Fabric1[Fabric]
+    Purview[Purview]
+    Fabric2[Fabric]
+    Data[Data]
+    
+    User -->|1. Request| Agent
+    Agent -->|2. Query| MCP
+    MCP -->|3. Access Request| Fabric1
+    Fabric1 -->|4. Permission?| Purview
+    Purview -->|5. ALLOW/DENY| Fabric2
+    Fabric2 -->|6. Return| Data
+    
+    style User fill:#4a90e2,stroke:#2e5c8a,stroke-width:3px,color:#fff
+    style Agent fill:#f5a623,stroke:#c17d11,stroke-width:3px,color:#fff
+    style MCP fill:#9013fe,stroke:#6b0fbf,stroke-width:3px,color:#fff
+    style Fabric1 fill:#50e3c2,stroke:#3ab89e,stroke-width:3px,color:#000
+    style Purview fill:#e74c3c,stroke:#c0392b,stroke-width:3px,color:#fff
+    style Fabric2 fill:#50e3c2,stroke:#3ab89e,stroke-width:3px,color:#000
+    style Data fill:#f8e71c,stroke:#c5b616,stroke-width:3px,color:#000
+

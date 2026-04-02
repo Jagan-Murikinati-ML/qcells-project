@@ -1,0 +1,73 @@
+// ============================================================================
+// IL AR SITE ID MAPPING - VERSION 3
+// ============================================================================
+// Purpose: Extract AR Site IDs (vendor IDs) from silverAdtPropertyEventsV2
+// Strategy: Match the battery OEM to get the correct vendor site ID
+// Fallback: Use oemInfo.0 if battery OEM not found
+// ============================================================================
+
+// IL Sites (Q.CELLS site IDs)
+let ilSites = dynamic([
+    "400045928", "400048175", "400000225", "400044061", "400002025",
+    // ... Add all 595 IL sites here
+]);
+
+// Step 1: Get all oemInfo entries for IL sites
+let oemInfoData = 
+    silverAdtPropertyEventsV2
+    | where Id in (ilSites)
+    | where Key startswith "oemInfo." and Key endswith ".oemSiteId"
+    | where Key != "oemInfo.oemSiteId"  // Exclude the old format
+    | summarize arg_max(TimeStamp, Value, Key) by Id, Key
+    | extend OEM_Index = extract(@"oemInfo\.(\d+)\.oemSiteId", 1, Key)
+    | project Id, OEM_Index, OEM_SiteId = Value;
+
+// Step 2: Get all oemInfo names for IL sites
+let oemNameData = 
+    silverAdtPropertyEventsV2
+    | where Id in (ilSites)
+    | where Key startswith "oemInfo." and Key endswith ".oemName"
+    | where Key != "oemInfo.oemName"  // Exclude the old format
+    | summarize arg_max(TimeStamp, Value, Key) by Id, Key
+    | extend OEM_Index = extract(@"oemInfo\.(\d+)\.oemName", 1, Key)
+    | project Id, OEM_Index, OEM_Name = Value;
+
+// Step 3: Combine OEM site IDs and names
+let oemCombined = 
+    oemInfoData
+    | join kind=inner (oemNameData) on Id, OEM_Index
+    | project Id, OEM_Index, OEM_Name, OEM_SiteId;
+
+// Step 4: Get battery OEM from silverCommDataSite
+let batteryOEM = 
+    silverCommDataSite
+    | where siteId in (ilSites)
+    | summarize by siteId, Battery_OEM = oem
+    | project OEM_Site_ID = siteId, Battery_OEM;
+
+// Step 5: Match battery OEM to get the correct AR Site ID
+batteryOEM
+| join kind=leftouter (oemCombined) on $left.OEM_Site_ID == $right.Id
+| extend Battery_OEM_Lower = tolower(Battery_OEM)
+| extend OEM_Name_Lower = tolower(OEM_Name)
+| extend IsMatch = iff(Battery_OEM_Lower == OEM_Name_Lower, 1, 0)
+| extend IsPrimary = iff(OEM_Index == "0", 1, 0)
+// Prioritize: 1) Matching battery OEM, 2) Primary OEM (index 0)
+| summarize arg_max(IsMatch, arg_max(IsPrimary, OEM_SiteId)) by OEM_Site_ID, Battery_OEM
+| project 
+    OEM_Site_ID,           // Q.CELLS site ID (e.g., 400002025)
+    AR_Site_ID = OEM_SiteId,  // Vendor's site ID (e.g., "4464147" for SolarEdge)
+    Battery_OEM            // For verification
+| order by OEM_Site_ID asc
+
+// ============================================================================
+// EXPECTED OUTPUT:
+// OEM_Site_ID | AR_Site_ID | Battery_OEM
+// 400002025   | 4464147    | solaredge
+// 400044061   | 7c7ae...   | tesla
+// 400045928   | 1234567    | solaredge
+// ============================================================================
+
+// EXPORT THIS TO: IL_AR_SiteID_Mapping.csv
+// ============================================================================
+

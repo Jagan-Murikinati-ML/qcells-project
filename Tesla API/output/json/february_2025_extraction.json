@@ -1,0 +1,202 @@
+[
+  {
+    "site_id": "b17590d2-c237-4350-abfb-b716ef63ef63",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "046f8caf-02c3-486f-9c49-89d934048be0",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 116.0,
+    "last_value": 116.0,
+    "first_timestamp": "2025-02-28T20:55:00.000+00:00",
+    "last_timestamp": "2025-02-28T22:00:00.000+00:00",
+    "monthly_production_wh": 0.0,
+    "monthly_production_kwh": 0.0,
+    "data_points_count": 14,
+    "status": "no_production",
+    "message": "Start and end values are identical (no production)"
+  },
+  {
+    "site_id": "fa783434-3a05-4a21-a19b-5cb780f61b0d",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "d4f93d3f-3f59-4dc4-ae45-f26a8630f644",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "0641aab9-b449-4005-ad67-5d4e1a6202c7",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "473121c6-dd81-4ae1-98c6-c795003862df",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "c39fd5af-1f3c-4ff5-be43-9ffbfca1e342",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 117.0,
+    "last_value": 1717.0,
+    "first_timestamp": "2025-02-17T23:15:00.000+00:00",
+    "last_timestamp": "2025-02-21T17:50:00.000+00:00",
+    "monthly_production_wh": 1600.0,
+    "monthly_production_kwh": 1.6,
+    "data_points_count": 35,
+    "status": "success",
+    "message": null
+  },
+  {
+    "site_id": "63d887d7-fc53-44f4-be12-cb89905c1369",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "442da8c8-eca9-4bd5-8778-bb2a50376986",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 1133036.0,
+    "last_value": 1404489.0,
+    "first_timestamp": "2025-02-01T08:00:00.000+00:00",
+    "last_timestamp": "2025-03-01T08:00:00.000+00:00",
+    "monthly_production_wh": 271453.0,
+    "monthly_production_kwh": 271.453,
+    "data_points_count": 8064,
+    "status": "success",
+    "message": null
+  },
+  {
+    "site_id": "50019a71-16d7-496f-9004-965c79f30904",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 1161387.0,
+    "last_value": 1546564.0,
+    "first_timestamp": "2025-02-01T08:00:00.000+00:00",
+    "last_timestamp": "2025-03-01T08:00:00.000+00:00",
+    "monthly_production_wh": 385177.0,
+    "monthly_production_kwh": 385.177,
+    "data_points_count": 8065,
+    "status": "success",
+    "message": null
+  },
+  {
+    "site_id": "ff2a1d4c-7630-44d7-83b8-c08c65546ac0",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "f763d3b1-ad78-4d94-bca1-a0e80d81969d",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "67dd7b51-41a8-4c0b-98e3-65cc60d90427",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 2596878.0,
+    "last_value": 3315074.0,
+    "first_timestamp": "2025-02-01T08:00:00.000+00:00",
+    "last_timestamp": "2025-03-01T08:00:00.000+00:00",
+    "monthly_production_wh": 718196.0,
+    "monthly_production_kwh": 718.196,
+    "data_points_count": 8065,
+    "status": "success",
+    "message": null
+  },
+  {
+    "site_id": "0b2c278e-71a7-4d44-8919-218c01853167",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 1501.0,
+    "last_value": 83961.0,
+    "first_timestamp": "2025-02-01T08:00:00.000+00:00",
+    "last_timestamp": "2025-03-01T08:00:00.000+00:00",
+    "monthly_production_wh": 82460.0,
+    "monthly_production_kwh": 82.46,
+    "data_points_count": 8065,
+    "status": "success",
+    "message": null
+  },
+  {
+    "site_id": "baedc65e-0dbb-42db-b40c-43bfe547efff",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "21219541-1f18-44e1-b3fc-27f0dd0014bb",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "c3071ae7-ac3f-4b30-8fbc-45de51ab2e83",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "status": "no_content",
+    "message": "No data available for February 2025 (204 response)"
+  },
+  {
+    "site_id": "bdd27341-b1a6-488c-976e-0e9bcf5d1b24",
+    "year": 2025,
+    "month": 2,
+    "month_name": "February",
+    "signal_name": "solar_energy_exported",
+    "first_value": 1369199.0,
+    "last_value": 1621119.0,
+    "first_timestamp": "2025-02-01T08:00:00.000+00:00",
+    "last_timestamp": "2025-03-01T08:00:00.000+00:00",
+    "monthly_production_wh": 251920.0,
+    "monthly_production_kwh": 251.92,
+    "data_points_count": 8065,
+    "status": "success",
+    "message": null
+  }
+]

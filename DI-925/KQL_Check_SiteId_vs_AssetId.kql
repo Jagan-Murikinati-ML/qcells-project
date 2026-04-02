@@ -1,0 +1,46 @@
+// ============================================================================
+// QUERY TO CHECK IF siteId and assetId ARE DIFFERENT
+// ============================================================================
+// Purpose: Verify if assetId is the correct field for OEM Site ID
+// Issue: Output shows AR_Site_ID and OEM_Site_ID with same values
+// ============================================================================
+
+// Sample IL sites to check
+let ilSampleSites = dynamic([
+    "400000225",  // SolarEdge site from output
+    "400045928",  // First site in IL list
+    "400048175",  // Second site in IL list
+    "400044061"   // Third site in IL list
+]);
+
+silverCommDataSite
+| where siteId in (ilSampleSites)
+| where isnotempty(battery_200_IncWhExp) or isnotempty(battery_200_IncWhImp)  // Only rows with battery data
+| summarize 
+    Sample_Count = count(),
+    First_Timestamp = min(sourceTimestamp),
+    Last_Timestamp = max(sourceTimestamp)
+    by siteId, assetId, oem
+| project 
+    AR_Site_ID = siteId,
+    OEM_Site_ID_Current = assetId,
+    Battery_OEM = oem,
+    Are_They_Same = iff(siteId == assetId, "YES - SAME ❌", "NO - DIFFERENT ✅"),
+    Sample_Count,
+    First_Timestamp,
+    Last_Timestamp
+| order by AR_Site_ID asc
+
+// ============================================================================
+// EXPECTED RESULTS:
+// ============================================================================
+// If assetId is CORRECT field:
+//   - AR_Site_ID and OEM_Site_ID_Current should be DIFFERENT
+//   - "Are_They_Same" should show "NO - DIFFERENT ✅"
+//
+// If assetId is WRONG field:
+//   - AR_Site_ID and OEM_Site_ID_Current will be SAME
+//   - "Are_They_Same" will show "YES - SAME ❌"
+//   - Need to find another field for OEM Site ID
+// ============================================================================
+

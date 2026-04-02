@@ -1,0 +1,128 @@
+// ============================================================================
+// JIRA DI-915: Oct 30th 2025 VPP Event Data Extraction
+// Purpose: Extract battery telemetry data to investigate duplicate entries
+// Author: Jagan Murikinati
+// Date: 2026-02-17
+// ============================================================================
+
+// ============================================================================
+// QUERY 1: SIMPLE TEST QUERY (Run this FIRST with 10 sites)
+// ============================================================================
+
+// Define time range (UTC)
+let startTime = datetime("2025-10-30 23:45:00");
+let endTime = datetime("2025-10-31 02:15:00");
+
+// Test with just 10 sites first
+let testSites = dynamic([400023140, 400034689, 400028258, 400000771, 400003349,
+                         400000144, 400000463, 400000641, 400001563, 400011929]);
+
+// Extract data
+silverCommDataSite
+| where siteId in (testSites)
+| where sourceTimestamp >= startTime and sourceTimestamp <= endTime
+| project
+    sourceTimestamp,           // Original timestamp from OEM
+    createdAtUTC,              // When data arrived in Fabric
+    AR_Site_ID = siteId,
+    OEM = oem,
+    OEM_Site_ID = assetId,
+    battery_200_IncWhExp,
+    battery_200_TotWhExp,
+    battery_200_IncWhImp,
+    battery_200_TotWhImp
+| order by AR_Site_ID asc, sourceTimestamp asc
+
+// ============================================================================
+// INSTRUCTIONS:
+// 1. Copy the query above (QUERY 1)
+// 2. Paste it in Fabric KQL Queryset
+// 3. Click "Run" button
+// 4. Verify you get results
+// 5. Check the data looks correct
+// 6. Then proceed to QUERY 2 below for full extraction
+// ============================================================================
+
+
+// ============================================================================
+// QUERY 2: FULL EXTRACTION (Run this AFTER testing Query 1)
+// ============================================================================
+
+// OPTION A: If you uploaded Excel to a Fabric table called 'EnrolledSitesOct2025'
+// Uncomment the lines below and comment out OPTION B
+
+/*
+let startTime = datetime("2025-10-30 23:45:00");
+let endTime = datetime("2025-10-31 02:15:00");
+
+let enrolledSites =
+    EnrolledSitesOct2025
+    | project siteId = tolong(['AR Site ID']);
+
+silverCommDataSite
+| where siteId in (enrolledSites)
+| where sourceTimestamp >= startTime and sourceTimestamp <= endTime
+| project
+    sourceTimestamp,           // Original timestamp from OEM
+    createdAtUTC,              // When data arrived in Fabric
+    AR_Site_ID = siteId,
+    OEM = oem,
+    OEM_Site_ID = assetId,
+    battery_200_IncWhExp,
+    battery_200_TotWhExp,
+    battery_200_IncWhImp,
+    battery_200_TotWhImp
+| order by AR_Site_ID asc, sourceTimestamp asc
+*/
+
+// OPTION B: If you want to manually paste site IDs (for smaller lists)
+// This is NOT recommended for 5,137 sites - use OPTION A instead
+
+/*
+let startTime = datetime("2025-10-30 23:45:00");
+let endTime = datetime("2025-10-31 02:15:00");
+
+let enrolledSites = dynamic([
+    400023140, 400034689, 400028258, 400000771, 400003349,
+    // ... paste all 5,137 site IDs here ...
+]);
+
+silverCommDataSite
+| where siteId in (enrolledSites)
+| where sourceTimestamp >= startTime and sourceTimestamp <= endTime
+| project
+    sourceTimestamp,           // Original timestamp from OEM
+    createdAtUTC,              // When data arrived in Fabric
+    AR_Site_ID = siteId,
+    OEM = oem,
+    OEM_Site_ID = assetId,
+    battery_200_IncWhExp,
+    battery_200_TotWhExp,
+    battery_200_IncWhImp,
+    battery_200_TotWhImp
+| order by AR_Site_ID asc, sourceTimestamp asc
+*/
+
+// ============================================================================
+// QUERY 3: QUICK SUMMARY (Optional - to check data before full export)
+// ============================================================================
+
+/*
+let startTime = datetime(2025-10-30 23:45:00);
+let endTime = datetime(2025-10-31 02:15:00);
+
+let testSites = dynamic([400023140, 400034689, 400028258, 400000771, 400003349]);
+
+silverCommDataSite
+| where siteId in (testSites)
+| where sourceTimestamp >= startTime and sourceTimestamp <= endTime
+| summarize
+    TotalRecords = count(),
+    UniqueSites = dcount(siteId),
+    UniqueTimestamps = dcount(sourceTimestamp),
+    MinTimestamp = min(sourceTimestamp),
+    MaxTimestamp = max(sourceTimestamp),
+    AvgIncWhExp = avg(battery_200_IncWhExp),
+    AvgIncWhImp = avg(battery_200_IncWhImp)
+*/
+

@@ -1,0 +1,154 @@
+// ============================================================================
+// IL Battery Discharge Analysis - 71 MISSING SITES TEST QUERY
+// Purpose: Test query for sites that had NO data in March 2025 - Feb 2026
+// Author: Jagan Murikinati
+// Date: 2026-03-03
+// Ticket: DI-925
+// ============================================================================
+
+// NOTES:
+// - This query tests the 71 sites that had NO data in the original analysis
+// - Same time period: March 2025 - February 2026
+// - Same aggregation logic: Two-level (sum per day, then avg across days)
+// - Expected result: 0 rows (if these sites truly have no data)
+// - If this returns data, it means there was an issue with the original query
+
+// ============================================================================
+// TIME PERIOD AND SITE LIST
+// ============================================================================
+
+let startTime = datetime("2025-03-01 00:00:00");
+let endTime = datetime("2026-02-28 23:59:59");
+
+// 71 sites that had NO data in the original analysis
+let missingSites = dynamic([
+        "400011334",
+        "400013224",
+        "400013779",
+        "400014289",
+        "400014354",
+        "400014468",
+        "400016629",
+        "400016742",
+        "400016772",
+        "400016790",
+        "400017438",
+        "400018574",
+        "400019858",
+        "400020448",
+        "400020479",
+        "400021654",
+        "400021906",
+        "400022720",
+        "400023365",
+        "400023712",
+        "400023737",
+        "400023748",
+        "400024388",
+        "400024886",
+        "400024927",
+        "400024994",
+        "400025218",
+        "400026232",
+        "400027890",
+        "400028119",
+        "400028684",
+        "400033476",
+        "400033587",
+        "400034169",
+        "400034244",
+        "400035398",
+        "400036159",
+        "400036898",
+        "400037279",
+        "400038050",
+        "400038399",
+        "400038792",
+        "400039244",
+        "400039267",
+        "400039307",
+        "400039348",
+        "400039811",
+        "400039925",
+        "400040128",
+        "400042567",
+        "400042790",
+        "400042908",
+        "400043200",
+        "400043483",
+        "400044951",
+        "400045994",
+        "400046681",
+        "400047585",
+        "400048294",
+        "400056437",
+        "400056548",
+        "400057925",
+        "400058617",
+        "400058654",
+        "400058888",
+        "400059616",
+        "400059639",
+        "400059647",
+        "400060288",
+        "400060405",
+        "400060451"
+    ]);
+
+// ============================================================================
+// MAIN QUERY - TWO-LEVEL AGGREGATION FOR INCREMENTAL DATA
+// ============================================================================
+
+silverCommDataSite
+| where sourceTimestamp between (startTime .. endTime)
+| where siteId in (missingSites)
+| extend
+    Month = getmonth(sourceTimestamp),
+    Year = getyear(sourceTimestamp),
+    Day = dayofmonth(sourceTimestamp),
+    Hour = hourofday(sourceTimestamp),
+    IsWeekday = iff(dayofweek(sourceTimestamp) between (1d .. 5d), "Yes", "No")
+
+// STEP 1: Sum all readings per hour per day (get hourly totals for each day)
+| summarize
+    Hourly_Discharge = sum(battery_200_IncWhExp),
+    Hourly_Charge = sum(battery_200_IncWhImp),
+    Hourly_Grid_Export = sum(grid_200_IncWhExp),
+    Hourly_Grid_Import = sum(grid_200_IncWhImp),
+    Hourly_Solar = sum(pv_200_IncWhExp),
+    Hourly_Avg_SOC = avg(battery_713_SoC)
+    by Month, Year, Day, Hour, IsWeekday, AR_Site_ID = siteId, Battery_OEM = oem, OEM_Site_ID = assetId
+
+// STEP 2: Average those hourly totals across all days in the month
+| summarize
+    Avg_Battery_Discharge_Wh = avg(Hourly_Discharge),
+    Avg_Battery_Charge_Wh = avg(Hourly_Charge),
+    Avg_Battery_SOC_Percent = avg(Hourly_Avg_SOC),
+    Avg_Grid_Export_Wh = avg(Hourly_Grid_Export),
+    Avg_Grid_Import_Wh = avg(Hourly_Grid_Import),
+    Avg_Solar_Production_Wh = avg(Hourly_Solar),
+    Day_Count = count()
+    by Month, Year, Hour, IsWeekday, AR_Site_ID, Battery_OEM, OEM_Site_ID
+
+| order by Year asc, Month asc, AR_Site_ID asc, IsWeekday asc, Hour asc
+| project
+    Month,
+    Year,
+    Hour,
+    Weekdays = IsWeekday,
+    AR_Site_ID,
+    Battery_OEM,
+    OEM_Site_ID,
+    Avg_Battery_Discharge_Wh,
+    Avg_Battery_Charge_Wh,
+    Avg_Battery_SOC_Percent,
+    Avg_Grid_Export_Wh,
+    Avg_Grid_Import_Wh,
+    Avg_Solar_Production_Wh,
+    Day_Count
+
+// ============================================================================
+// EXPECTED RESULT: 0 rows
+// If this returns data, investigate why these sites were missing from original
+// ============================================================================
+

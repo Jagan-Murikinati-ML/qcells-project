@@ -1,0 +1,30 @@
+{
+  "credentials": {
+    "client_id": "dfec2bc5-09e7-49c1-85d1-41c257d37e53",
+    "client_secret": "tesla_secret_6ER-gTc8jorZm1Bw2es8SRPxuTv3dFPfoesiGkd1jhs="
+  },
+  "extraction": {
+    "year": 2025,
+    "start_month": 1,
+    "end_month": 1,
+    "start_index": 0
+  },
+  "multithreading": {
+    "enabled": true,
+    "max_workers": 5,
+    "rate_limit_per_second": 10
+  },
+  "api": {
+    "base_url": "https://gridlogic-api.sn.tesla.services",
+    "token_refresh_interval": 80,
+    "request_timeout": 60
+  },
+  "files": {
+    "site_list": "Tesla_PV_Production_Sites_Asof_Dec25.xlsx",
+    "output_dir": "output",
+    "json_dir": "output/json",
+    "csv_dir": "output/csv",
+    "log_dir": "logs"
+  }
+}
+

@@ -1,0 +1,143 @@
+// ============================================================================
+// FABRIC FUNCTION: GetSiteTelemetryByProgram15Min
+// ============================================================================
+// Purpose: Fetch 15-minute interval telemetry data for VPP program sites
+// Ticket: 13080
+// Table: silverCommDataSite
+// Workspace: DEV
+// ============================================================================
+
+.create-or-alter function GetSiteTelemetryByProgram15Min(
+    programName: string,
+    siteList: dynamic,
+    startTime: datetime,
+    endTime: datetime,
+    timeZone: string
+)
+{
+    // ========================================================================
+    // STEP 1: TIME ZONE CONVERSION
+    // ========================================================================
+    // Convert input times (program timezone) to UTC for querying
+
+    let timezone_offset = case(
+        // US Timezones (Standard Time)
+        timeZone == "Central" or timeZone == "America/Chicago" or timeZone == "CST", -6h,
+        timeZone == "Eastern" or timeZone == "America/New_York" or timeZone == "EST", -5h,
+        timeZone == "Pacific" or timeZone == "America/Los_Angeles" or timeZone == "PST", -8h,
+        timeZone == "Mountain" or timeZone == "America/Denver" or timeZone == "MST", -7h,
+        // International Timezones (IST has 30-min offset)
+        timeZone == "IST" or timeZone == "Asia/Kolkata", 5h + 30m,
+        timeZone == "UTC" or timeZone == "GMT", 0h,
+        0h  // Default: no conversion
+    );
+
+    // Convert to UTC: LocalTime - Offset = UTC
+    // Example: 06:00 Central (UTC-6) → 06:00 - (-6h) = 12:00 UTC
+    let utcStartTime = startTime - timezone_offset;
+    let utcEndTime = endTime - timezone_offset;
+
+    // ========================================================================
+    // STEP 2: QUERY TELEMETRY DATA
+    // ========================================================================
+
+    database("EventHouse").silverCommDataSite
+    | where sourceTimestamp >= utcStartTime
+        and sourceTimestamp < utcEndTime
+        and siteId in (siteList)
+    
+    // ========================================================================
+    // STEP 3: BIN INTO 15-MINUTE INTERVALS
+    // ========================================================================
+    
+    | extend Interval_Start_UTC = bin(sourceTimestamp, 15m)
+    | extend Interval_End_UTC = Interval_Start_UTC + 15m
+    
+    // ========================================================================
+    // STEP 4: AGGREGATE USING AVG() PER API ROLLUP=AVG PATTERN
+    // ========================================================================
+
+    | summarize
+        // Average instantaneous power (W) across all readings in 15-min interval
+        avg_load_w = avg(load_200_W),
+        avg_pv_w = avg(pv_200_W),
+        avg_battery_w = avg(battery_200_W),
+
+        // Get LATEST SoC value in interval (as confirmed by Naveen)
+        arg_max_timestamp = arg_max(sourceTimestamp, battery_713_SoC),
+
+        // Count readings in interval (for data quality check)
+        Reading_Count = count()
+
+        by siteId, Interval_Start_UTC, Interval_End_UTC
+
+    // Extract latest SoC from arg_max result
+    | extend latest_soc_raw = arg_max_timestamp.battery_713_SoC
+
+    // ========================================================================
+    // STEP 5: CONVERT WATTS → KILOWATTS AND HANDLE NULLS
+    // ========================================================================
+
+    | extend
+        Site_Load_kW = iff(isnull(avg_load_w), real(null), round(avg_load_w / 1000.0, 3)),
+        PV_Generation_kW = iff(isnull(avg_pv_w), real(null), round(avg_pv_w / 1000.0, 3)),
+        Battery_Power_kW = iff(isnull(avg_battery_w), real(null), round(avg_battery_w / 1000.0, 3)),
+        Battery_SoC_Percent = iff(isnull(latest_soc_raw) or isempty(latest_soc_raw), real(null), round(toreal(latest_soc_raw), 2))
+    
+    // ========================================================================
+    // STEP 6: SELECT OUTPUT COLUMNS
+    // ========================================================================
+    
+    | project
+        Site_ID = siteId,
+        Interval_Start_UTC,
+        Interval_End_UTC,
+        Site_Load_kW,
+        PV_Generation_kW,
+        Battery_Power_kW,
+        Battery_SoC_Percent,
+        Reading_Count  // For data quality validation
+    
+    | order by Site_ID asc, Interval_Start_UTC asc
+}
+
+// ============================================================================
+// USAGE EXAMPLE:
+// ============================================================================
+// GetSiteTelemetry15Min(
+//     "IL",
+//     dynamic(["400000225", "400044061", "400045928"]),
+//     datetime("2025-03-01 00:00:00"),  // Start time in program timezone
+//     datetime("2025-03-01 23:59:59"),  // End time in program timezone
+//     "Central"
+// )
+// ============================================================================
+
+// ============================================================================
+// OUTPUT SCHEMA:
+// ============================================================================
+// Site_ID: string - Site identifier
+// Interval_Start_UTC: datetime - 15-min interval start (UTC)
+// Interval_End_UTC: datetime - 15-min interval end (UTC)
+// Site_Load_kW: real - Total site load in kW
+// PV_Generation_kW: real - Solar generation in kW
+// Battery_Power_kW: real - Battery power (positive = discharge, negative = charge)
+// Battery_SoC_Percent: real - Battery State of Charge (%)
+// Reading_Count: long - Number of readings in interval (for validation)
+// ============================================================================
+
+// ============================================================================
+// NOTES:
+// ============================================================================
+// 1. Input times (startTime, endTime) should be in PROGRAM TIMEZONE (confirmed by Ayub)
+// 2. Output times (Interval_Start_UTC, Interval_End_UTC) are in UTC
+// 3. Uses avg() for power metrics to match API rollup=avg pattern
+// 4. Uses LATEST SoC value in each interval (confirmed by Naveen)
+// 5. Columns used: load_200_W, pv_200_W, battery_200_W, battery_713_SoC
+// 6. Battery_Power_kW sign convention: TBD (awaiting clarification)
+// 7. Missing intervals will not appear in output (no NULL rows)
+// 8. Reading_Count shows data quality (expect ~3 readings per 15-min interval)
+// 9. DST handling: Currently uses standard time offsets (CST, EST, PST)
+//    - For DST-aware conversion, add DST transition logic
+// ============================================================================
+

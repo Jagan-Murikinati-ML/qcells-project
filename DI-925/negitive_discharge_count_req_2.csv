@@ -1,0 +1,4 @@
+﻿"oem","Total_Records","Negative_Discharge_Count","Negative_Charge_Count","Negative_Discharge_Pct","Negative_Charge_Pct","Min_Discharge","Min_Charge","Sites_With_Negative_Discharge","Sites_With_Negative_Charge"
+"solaredge","7,705,762","11,929","6,691","0.15","0.09","-2,416,841","-2,496,762","402","392"
+"tesla","4,413,118","707","548","0.02","0.01","-1,265","-4,382","44","44"
+"solax","274,348","13","18","0","0.01","-298,900","-700","3","3"
